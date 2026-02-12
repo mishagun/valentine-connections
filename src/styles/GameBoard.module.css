@@ -1,0 +1,246 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 412px;
+  width: 100%;
+}
+
+.mistakeTracker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: var(--shadow-sm);
+}
+
+.mistakes {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--valentine-text);
+}
+
+.oneAway {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--valentine-primary);
+  padding: 6px 12px;
+  background: rgba(255, 23, 68, 0.1);
+  border-radius: 6px;
+  animation: pulse 0.5s ease-out;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 8px;
+  padding: 8px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: var(--shadow-md);
+}
+
+.item {
+  aspect-ratio: 1;
+  border-radius: 8px;
+  background: #f5f5f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+  transition: all 0.2s ease;
+  border: 2px solid transparent;
+}
+
+.item::before {
+  content: '💕';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  font-size: 12px;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.item:hover {
+  border-color: var(--valentine-secondary);
+}
+
+.item.selected {
+  border-color: var(--valentine-primary);
+  background: rgba(255, 23, 68, 0.1);
+  transform: scale(0.95);
+}
+
+.item.selected::before {
+  opacity: 0.6;
+}
+
+.itemImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.itemText {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--valentine-text);
+  text-align: center;
+  padding: 8px;
+  word-break: break-word;
+}
+
+.solvedCategory {
+  grid-column: 1 / -1;
+  padding: 8px;
+  border-radius: 8px;
+  animation: solvedAppear 0.5s ease-out;
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@keyframes solvedAppear {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.solvedCategory.yellow {
+  background: var(--difficulty-yellow);
+}
+
+.solvedCategory.green {
+  background: var(--difficulty-green);
+}
+
+.solvedCategory.blue {
+  background: var(--difficulty-blue);
+}
+
+.solvedCategory.purple {
+  background: var(--difficulty-purple);
+}
+
+.categoryName {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--valentine-dark);
+  line-height: 1.2;
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding-right: 6px;
+}
+
+.solvedItems {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.solvedItem {
+  width: 55px;
+  height: 55px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+.solvedItemImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.solvedItemText {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--valentine-dark);
+  text-align: center;
+  padding: 3px;
+  word-break: break-word;
+  line-height: 1.1;
+}
+
+.controls {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  padding: 8px;
+}
+
+.button {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  background: white;
+  color: var(--valentine-text);
+  box-shadow: var(--shadow-sm);
+  border: 2px solid var(--valentine-secondary);
+  position: relative;
+}
+
+.controls button:nth-child(1)::before {
+  content: '💕 ';
+}
+
+.controls button:nth-child(2)::before {
+  content: '💗 ';
+}
+
+.controls button:nth-child(3)::before {
+  content: '💖 ';
+}
+
+.submitButton {
+  background: var(--valentine-primary);
+  color: white;
+  border-color: var(--valentine-primary);
+}
+
+.submitButton:not(:disabled):hover {
+  background: var(--valentine-dark);
+}

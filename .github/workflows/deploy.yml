@@ -1,0 +1,97 @@
+name: Deploy to AWS Amplify
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  AWS_REGION: us-east-1
+  APP_NAME: valentine-connections
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Create or get Amplify app
+        id: amplify-app
+        run: |
+          # Check if app exists
+          APP_ID=$(aws amplify list-apps --query "apps[?name=='${{ env.APP_NAME }}'].appId" --output text)
+
+          if [ -z "$APP_ID" ]; then
+            echo "Creating new Amplify app..."
+            APP_ID=$(aws amplify create-app \
+              --name ${{ env.APP_NAME }} \
+              --custom-rules '[{"source":"/<*>","target":"/index.html","status":"404-200"}]' \
+              --query 'app.appId' \
+              --output text)
+
+            # Create main branch
+            aws amplify create-branch \
+              --app-id $APP_ID \
+              --branch-name main
+
+            echo "✅ Created new app with ID: $APP_ID"
+          else
+            echo "✅ Found existing app with ID: $APP_ID"
+          fi
+
+          echo "app-id=$APP_ID" >> $GITHUB_OUTPUT
+
+      - name: Deploy to Amplify
+        run: |
+          APP_ID="${{ steps.amplify-app.outputs.app-id }}"
+
+          # Create deployment package
+          cd dist
+          zip -r ../deployment.zip .
+          cd ..
+
+          # Start deployment
+          DEPLOYMENT=$(aws amplify create-deployment \
+            --app-id $APP_ID \
+            --branch-name main \
+            --output json)
+
+          JOB_ID=$(echo $DEPLOYMENT | jq -r '.jobId')
+          ZIP_UPLOAD_URL=$(echo $DEPLOYMENT | jq -r '.zipUploadUrl')
+
+          # Upload zip file
+          curl -X PUT -T deployment.zip "$ZIP_UPLOAD_URL"
+
+          # Start the deployment job
+          aws amplify start-deployment \
+            --app-id $APP_ID \
+            --branch-name main \
+            --job-id $JOB_ID
+
+          echo "🚀 Deployment started with job ID: $JOB_ID"
+
+      - name: Get deployment URL
+        run: |
+          APP_ID="${{ steps.amplify-app.outputs.app-id }}"
+          echo "✅ Your app is deployed at: https://main.$APP_ID.amplifyapp.com"
